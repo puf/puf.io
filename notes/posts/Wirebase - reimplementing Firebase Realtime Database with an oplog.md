@@ -7,7 +7,7 @@ aliases: []
 tags: [firebase, firebase-realtime-database, json, realtime-database, wirebase]
 ---
 
-I've been a [Firebase][firebase] user since 2012 and worked onteam from 2015 to 2024. In that time, Firebase grew from "just a database" to a suite of 20+ products, but I've always maintained a love for [the original product][rtdb]: a cloud hosted JSON tree that automatically synchronizes across clients.
+I've been a [Firebase][firebase] user since 2012 and worked on the team from 2015 to 2024. In that time, Firebase grew from "just a database" to a suite of 20+ products, but I've always maintained a love for [the original product][rtdb]: a cloud hosted JSON tree that automatically synchronizes across clients.
 
 While I was never on the engineering team, over the years I often wondered what would have happened to the product if we made other choices or changed certain things about the implementation. Things like: how complex does the storage layer really have to be? Or: what optimizations could we do if we identified the collection layer in the JSON structure? Or: is there an easier way to let developers add their own logic to the database that isn't the behemoth that [Cloud Functions][cf3] is?
 
