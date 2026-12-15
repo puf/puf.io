@@ -40,7 +40,7 @@ To get to a working database as soon as possible I decided to keep the storage l
 
 ![Diagram of initial storage model](wirebase-1-1-oplog.png)
 
-With this approach we got a first database that the SDK could connect to in just two days, and after six days I could run my first-ever Firebase project (a multi-player typing game) against the server. This project was all the way back from 2013 and used the beta version of the Firebase SDK (https://static.firebase.com/v0/firebase.js), and all I had to change was the URL of the database it connects to! This demo project predates (my knowledge of) Firebase Authentication and even security rules, but it *does* already use `onDisconnect` handlers.
+With this approach we got a first database that the SDK could connect to in just two days, and after six days I could run my first-ever Firebase project (a [multi-player typing game](https://github.com/puf/typefighter)) against the server. This project was all the way back from 2013 and used the beta version of the Firebase SDK (https://static.firebase.com/v0/firebase.js), and all I had to change was the URL of the database it connects to! This demo project predates (my knowledge of) Firebase Authentication and even security rules, but it *does* already use `onDisconnect` handlers.
 
 ![Typing game on Firebase](wirebase-1-typefighter.gif)
 
