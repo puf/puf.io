@@ -3,7 +3,7 @@ title: "Wirebase: reimplementing a Firebase Realtime Database server - oplog and
 pubDate: December 10, 2026
 description: "I am implementing a Firebase Realtime Database compatible server in Go with the help of AI agents. My initial implementation uses an oplog for storage, and rebuilds and keeps the current data snapshot in memory. Read the full post to learn more about this project, and the first phase."
 alsoOn: []
-aliases: []
+aliases: [/posts/wirebase---reimplementing-firebase-realtime-database-with-an-oplog]
 tags: [firebase, firebase-realtime-database, json, realtime-database, wirebase]
 ---
 
@@ -38,7 +38,11 @@ The project uses beads for issue tracking, as well as for all persistent communi
 
 To get to a working database as soon as possible I decided to keep the storage layer as simple as possible: an append only log of all write operations against the database. Upon starting, the server reads and processes the oplog to rebuild a *snapshot* of the current data in memory, and then for any new write operation, it appends it to the oplog and applies it to the in-memory snapshot.
 
+![Diagram of initial storage model](wirebase-1-1-oplog.png)
+
 With this approach we got a first database that the SDK could connect to in just two days, and after six days I could run my first-ever Firebase project (a multi-player typing game) against the server. This project was all the way back from 2013 and used the beta version of the Firebase SDK (https://static.firebase.com/v0/firebase.js), and all I had to change was the URL of the database it connects to! This demo project predates (my knowledge of) Firebase Authentication and even security rules, but it *does* already use `onDisconnect` handlers.
+
+![Typing game on Firebase](wirebase-1-typefighter.gif)
 
 
 ---
@@ -81,16 +85,33 @@ All of these are very explainable, which made them a great baseline to start fro
 
 ---
 
-## Storing snapshots too
+## Storing snapshot too
 
 Since this was meant to be a very lightweight process that should start quickly on almost any hardware, the first thing I wanted to change was the startup time. Replaying the oplog to reproduce the snapshot is very reliable, but also guaranteed to take as much time as the length of the oplog: and that can only ever grow!
 
 So we started storing the current snapshot of the data to disk too, roughly doubling the disk storage requirement, but improving our startup cost.
 
-* disk space used was `O(sum of write sizes)` + `O(data size)`.
-* startup took `O(data size)` + `O(oplog tail)`, as it just reads the snapshot and applies recent ops to it.
+![Diagram of data model with stored snapshot](wirebase-1-2-stored-snapshot.png)
 
-This helped, but not nearly as much as I had expected. This was a me-problem, as of course the biggest problem is that we're loading all the data in memory to begin with and are then keeping it there. This was also a serious limitation for a database, as you could never have a database that was larger than the available RAM. That hardly fits with the "minimal hardware" requirement that I started with...
+The changes were exact as expected:
+
+* disk space used was `O(sum of write sizes)` + `O(data size)`.
+* startup took `O(data size)`, as it just read the snapshot.
+
+This helped a lot, but was pretty wasteful in diskspace.
+
+### Storing multiple oplog segments and snapshots
+
+The second change was to store the oplogs in multiple, sequential files (rolling over based on disk space) and then storing the total snapshot for all oplogs up to that point.
+
+![Diagram of data model with multiple oplogs and snapshot](wirebase-1-3-segments.png)
+
+This also allowed the server to delete oplogs that it had successfully folded into the corresponding snapshot, and to delete older snapshots. The resulting performance change:
+
+* disk space used was `O(sum of tail write sizes)` + `O(data size)`.
+* startup took `O(data size)` + `O(oplog tail)`, as it just read the snapshot and applied recent ops to it.
+
+This reduced disk storage down a bit again, but the total improvement was not as important as I'd expected. This was a me-problem, as of course the biggest problem is that we're loading all the data in memory to begin with and are then keeping it there. This was also a serious limitation for a database, as you could never have a database that was larger than the available RAM. That hardly fits with the "minimal hardware" requirement that I started with...
 
 ## Where to next
 
